@@ -2,6 +2,8 @@
 
 > **Local-first AI Video Clipping Engine** — Ubah video YouTube panjang menjadi klip vertikal 9:16 siap upload (TikTok, Reels, YouTube Shorts) secara otomatis di mesin lokal Anda.
 
+![NoxClip Dashboard Preview](frontend/public/screenshot.png)
+
 ---
 
 ## Fitur Utama
@@ -48,6 +50,53 @@ Pastikan perangkat Anda sudah terpasang:
 bash setup.sh
 bash start.sh
 ```
+
+---
+
+## Diagram Proses Latar Belakang (Background Pipeline)
+
+```mermaid
+flowchart TD
+    A["Input URL YouTube"] --> B["1. Download Video (yt-dlp)"]
+    B --> C["2. Transkripsi (YouTube VTT / Gemini / Whisper)"]
+    C --> D["3. Analisis AI LLM (Durasi 45s - 120s)"]
+    D --> E["4. Smart Reframe 9:16 (MediaPipe + Audio RMS)"]
+    E --> F["5. Overlay Ilustrasi Open Source (Twemoji)"]
+    F --> G["6. Burn Subtitle (ID / EN + 4 Animasi)"]
+    G --> H["7. Simpan Klip & Update Progress via WebSocket"]
+```
+
+---
+
+## Apa yang Diperbaiki dari OpenClip ke NoxClip
+
+- **Pembatasan Durasi Klip (45s – 120s)**: AI LLM kini dibatasi secara ketat untuk memilih klip berdurasi minimal 45 detik dan maksimal 2 menit agar lebih relevan untuk TikTok, Reels, dan Shorts.
+- **Subtitle 2 Bahasa (Indonesia & Inggris) + Non-Subtitle**: Disesuaikan untuk kreator & clipper Indonesia dengan pilihan bahasa `Indonesia` / `English` serta opsi `Non-Subtitle`.
+- **Lebih Banyak Font & 4 Animasi Narasi**: Penambahan berbagai font (*Impact, Montserrat, Bebas Neue, Poppins, Georgia, TrebuchetMS*) dan 4 animasi dinamis (*Pop Bounce, Karaoke Highlight, Story Slide, Word-by-Word*).
+- **Efek Ilustrasi Sumber Terbuka**: Integrasi overlay ilustrasi otomatis (*Twemoji CC-BY 4.0*) sesuai kata kunci narasi.
+- **Perombakan UI/UX & Branding**: Tema hitam dengan aksen merah-oranye mengikuti logo **NoxClip**, serta maskot baru dengan animasi ringan (*GPU-accelerated*).
+
+---
+
+## Ucapan Terima Kasih
+
+Terima kasih sebesar-besarnya kepada **OpenClip by AIONIX** yang telah menyediakan fondasi tools ini secara *open-source*, sehingga dapat dikembangkan, disempurnakan, dan di-*remake* menjadi **NoxClip**.
+
+---
+
+## Kontributor
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/mohfathinasrulhaq-code">
+        <img src="https://github.com/mohfathinasrulhaq-code.png" width="100px;" alt="mohfathinasrulhaq-code"/><br />
+        <sub><b>mohfathinasrulhaq-code</b></sub>
+      </a><br />
+      <sub>Creator & Maintainer — NoxClip</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
