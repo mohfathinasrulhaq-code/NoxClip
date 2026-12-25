@@ -42,7 +42,7 @@ export function ClipCard({ clip, baseUrl }: ClipCardProps) {
                         </span>
                     )}
                     {clip.captioned && (
-                        <span className="bg-blue-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                        <span className="bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
                             CC
                         </span>
                     )}
@@ -75,7 +75,7 @@ export function ClipCard({ clip, baseUrl }: ClipCardProps) {
                     {clip.hashtags && clip.hashtags.length > 0 && (
                         <div className="flex flex-wrap gap-1 mb-2">
                             {clip.hashtags.map((tag, i) => (
-                                <span key={i} className="text-[11px] font-medium text-blue-400 bg-blue-400/10 px-1.5 py-0.5 rounded">
+                                <span key={i} className="text-[11px] font-medium text-orange-400 bg-red-400/10 px-1.5 py-0.5 rounded">
                                     {tag}
                                 </span>
                             ))}

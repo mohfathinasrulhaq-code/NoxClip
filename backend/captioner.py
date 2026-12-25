@@ -7,6 +7,11 @@ import asyncio
 from dataclasses import dataclass
 from typing import Any, Dict, List
 
+CAPTION_LANGUAGES: Dict[str, str] = {
+  "id": "Indonesia",
+  "en": "English",
+}
+
 CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   "classic_white": {
     "name": "Classic White",
@@ -112,6 +117,112 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
     "background": False,
     "animation": "word_by_word",
     "max_chars_per_line": 28,
+    "highlight_color": None
+  },
+  "fire_pop": {
+    "name": "Fire Pop (Bounce)",
+    "font": "Arial-Black",
+    "fontsize": 105,
+    "primary_color": "&H000080FF",   # vibrant orange-red in ASS (BGR)
+    "outline_color": "&H00000000",
+    "outline_width": 7,
+    "shadow": 2,
+    "background": False,
+    "animation": "pop_bounce",
+    "max_chars_per_line": 12,
+    "highlight_color": None
+  },
+  "story_slide": {
+    "name": "Story Slide (Smooth)",
+    "font": "Arial-Bold",
+    "fontsize": 86,
+    "primary_color": "&H00FFFFFF",
+    "outline_color": "&H00000000",
+    "outline_width": 4,
+    "shadow": 1,
+    "background": True,
+    "bg_color": "&H88000000",
+    "animation": "slide_up",
+    "max_chars_per_line": 22,
+    "highlight_color": None
+  },
+  "noxclip_fire": {
+    "name": "NoxClip Fire",
+    "font": "Impact",
+    "fontsize": 108,
+    "primary_color": "&H002266FF",   # vibrant red-orange (BGR)
+    "outline_color": "&H00000000",
+    "outline_width": 7,
+    "shadow": 3,
+    "background": False,
+    "animation": "pop_bounce",
+    "max_chars_per_line": 12,
+    "highlight_color": None
+  },
+  "montserrat_pro": {
+    "name": "Montserrat Pro",
+    "font": "Montserrat-Bold",
+    "fontsize": 92,
+    "primary_color": "&H00FFFFFF",
+    "outline_color": "&H00000000",
+    "outline_width": 5,
+    "shadow": 2,
+    "background": False,
+    "animation": "highlight",
+    "max_chars_per_line": 16,
+    "highlight_color": "&H001673F9"  # orange highlight
+  },
+  "bebas_punch": {
+    "name": "Bebas Punch",
+    "font": "Bebas Neue",
+    "fontsize": 115,
+    "primary_color": "&H00FFFFFF",
+    "outline_color": "&H00000000",
+    "outline_width": 6,
+    "shadow": 2,
+    "background": False,
+    "animation": "one_word",
+    "max_chars_per_line": 10,
+    "highlight_color": None
+  },
+  "cyan_electric": {
+    "name": "Cyan Electric",
+    "font": "Poppins-Bold",
+    "fontsize": 98,
+    "primary_color": "&H00FFFF00",   # cyan (BGR)
+    "outline_color": "&H00220000",
+    "outline_width": 6,
+    "shadow": 2,
+    "background": False,
+    "animation": "pop_bounce",
+    "max_chars_per_line": 14,
+    "highlight_color": None
+  },
+  "gold_luxury": {
+    "name": "Gold Luxury",
+    "font": "Georgia-Bold",
+    "fontsize": 88,
+    "primary_color": "&H0037AFD4",   # warm gold (BGR)
+    "outline_color": "&H00000000",
+    "outline_width": 4,
+    "shadow": 2,
+    "background": True,
+    "bg_color": "&H88000000",
+    "animation": "slide_up",
+    "max_chars_per_line": 20,
+    "highlight_color": None
+  },
+  "playful_orange": {
+    "name": "Playful Orange",
+    "font": "TrebuchetMS-Bold",
+    "fontsize": 96,
+    "primary_color": "&H000099FF",   # bright orange (BGR)
+    "outline_color": "&H00000000",
+    "outline_width": 5,
+    "shadow": 2,
+    "background": False,
+    "animation": "word_by_word",
+    "max_chars_per_line": 15,
     "highlight_color": None
   },
   "viral_word": {
@@ -419,6 +530,51 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     f"Default,,0,0,0,,{text}\n"
                 )
 
+        elif animation == 'pop_bounce':
+            # Energetic pop-in bounce per word (great for hooks & fast narration)
+            for i, word_data in enumerate(group['words']):
+                word_text = word_data['word'].upper()
+                start_time = float(word_data['start'])
+                start_ts = seconds_to_ass(start_time)
+
+                if i + 1 < len(group['words']):
+                    end_time = float(group['words'][i + 1]['start'])
+                else:
+                    end_time = float(group['end'])
+                    if g_idx + 1 < len(groups):
+                        next_words: list = groups[g_idx + 1].get('words', [])
+                        if next_words:
+                            end_time = min(end_time, float(next_words[0]['start']))
+                    end_time = min(end_time, start_time + 0.6)
+
+                end_ts = seconds_to_ass(end_time)
+                text = (
+                    f"{{\\pos(540,1500)\\fscx80\\fscy80"
+                    f"\\t(0,110,\\fscx110\\fscy110)"
+                    f"\\t(110,220,\\fscx100\\fscy100)}}{word_text}"
+                )
+                lines.append(
+                    f"Dialogue: 0,{start_ts},{end_ts},"
+                    f"Default,,0,0,0,,{text}\n"
+                )
+
+        elif animation == 'slide_up':
+            # Smooth slide-up & fade for calm storytelling / educational narration
+            display_text = " ".join(w['word'] for w in group['words'])
+            start_time = float(group['start'])
+            end_time = float(group['end'])
+            if g_idx + 1 < len(groups):
+                next_words = groups[g_idx + 1].get('words', [])
+                if next_words:
+                    end_time = min(end_time, float(next_words[0]['start']))
+            start_ts = seconds_to_ass(start_time)
+            end_ts = seconds_to_ass(max(start_time + 0.3, end_time))
+            text = f"{{\\move(540,1545,540,1500,0,180)\\fad(120,80)}}{display_text}"
+            lines.append(
+                f"Dialogue: 0,{start_ts},{end_ts},"
+                f"Default,,0,0,0,,{text}\n"
+            )
+
     with open(ass_path, 'w', encoding='utf-8') as f:
         f.writelines(lines)
 
@@ -460,7 +616,7 @@ async def burn_captions(video_path: str, full_transcript: List[Dict[str, Any]], 
     caption_groups = _build_caption_groups(clip_segments, max_chars)
 
     # Step 3 — Generate word timing if animation needs it
-    if style['animation'] in ['word_by_word', 'highlight', 'one_word']:
+    if style['animation'] in ['word_by_word', 'highlight', 'one_word', 'pop_bounce', 'slide_up']:
         caption_groups = _add_word_timing(caption_groups)
 
     # Step 4 — Build ASS file

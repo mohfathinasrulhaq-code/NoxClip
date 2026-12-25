@@ -14,7 +14,7 @@ export function ProgressBar({ stage, percent, visible = true }: ProgressBarProps
 
     const stageConfig: Record<string, { label: string, color: string }> = {
         "downloading": { label: "Downloading video...", color: "#3b82f6" },
-        "transcribing": { label: "Extracting captions...", color: "#8b5cf6" },
+        "transcribing": { label: "Extracting captions...", color: "#f97316" },
         "analyzing": { label: "AI finding best moments...", color: "#eab308" },
         "processing": { label: "Cutting & reframing clips...", color: "#3ecf8e" },
         "done": { label: "All clips ready!", color: "#3ecf8e" },

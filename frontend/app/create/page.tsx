@@ -285,7 +285,7 @@ export default function CreateProjectPage() {
                                     width: `${clampedPercent}%`,
                                     background: stage === "error"
                                         ? "#f87171"
-                                        : "linear-gradient(to right, #2e1ded, #8b5cf6)",
+                                        : "linear-gradient(to right, #ef4444, #f97316)",
                                     boxShadow: stage !== "error" ? "0 0 12px rgba(46,29,237,0.5)" : undefined,
                                 }}
                             />

@@ -28,9 +28,9 @@ export function Navbar() {
                 <div className="flex items-center gap-10">
                     <Link href="/" className="flex items-center gap-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden flex-shrink-0">
-                            <img src="/logo.png" alt="OpenClip logo" className="h-full w-full object-contain" />
+                            <img src="/logo.png" alt="NoxClip logo" className="h-full w-full object-contain" />
                         </div>
-                        <span className="text-xl font-bold tracking-tight text-white">OpenClip</span>
+                        <span className="text-xl font-bold tracking-tight text-white">NoxClip</span>
                     </Link>
                     <nav className="hidden md:flex items-center gap-6">
                         <Link href="/" className={`text-sm font-medium transition-colors ${pathname === "/" ? "text-white" : "text-slate-400 hover:text-white"}`}>

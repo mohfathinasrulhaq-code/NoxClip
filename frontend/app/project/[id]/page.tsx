@@ -216,7 +216,7 @@ export default function ProjectPage() {
                         <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
                             <div
                                 className="h-full rounded-full transition-all duration-500"
-                                style={{ width: `${clampedPct}%`, background: "linear-gradient(to right, #2e1ded, #8b5cf6)" }}
+                                style={{ width: `${clampedPct}%`, background: "linear-gradient(to right, #ef4444, #f97316)" }}
                             />
                         </div>
                         <div className="bg-[#0a0a0a] rounded-xl p-4 font-mono text-xs space-y-1 max-h-32 overflow-y-auto custom-scrollbar border border-white/5">

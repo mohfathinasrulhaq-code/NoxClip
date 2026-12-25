@@ -64,6 +64,7 @@ import transcriber  # type: ignore
 import llm  # type: ignore
 import reframer # type: ignore
 import captioner # type: ignore
+import illustrator # type: ignore
 import settings as settings_mod  # type: ignore
 import system_setup  # type: ignore
 
@@ -411,6 +412,21 @@ async def _run_pipeline(project_id: str, youtube_url: str) -> None:
                                  f"Warning: {label} failed and was skipped ({str(exc)[:120]})")
                 continue
 
+            # Open-source illustration overlays (non-fatal if skipped)
+            try:
+                clip_segs = [
+                    s for s in transcript_segments
+                    if float(s.get("end", 0)) >= suggestion["start"]
+                    and float(s.get("start", 0)) <= suggestion["end"]
+                ]
+                illustrated_clip = await illustrator.add_illustration_overlays(
+                    clip["file_path"], clip_segs, suggestion["start"]
+                )
+                if illustrated_clip != clip["file_path"]:
+                    os.replace(illustrated_clip, clip["file_path"])
+            except Exception:
+                logger.exception("Illustration overlay failed for clip %d of %s", i + 1, project_id)
+
             # Captions are a bonus: if burning fails, keep the clip without them.
             captioned = False
             if caption_style and caption_style != "none":
@@ -615,6 +631,14 @@ async def list_caption_styles():
 # REST routes — Settings
 # ---------------------------------------------------------------------------
 
+@app.get("/api/caption-languages")
+async def list_caption_languages():
+    return [
+        {"code": code, "name": name}
+        for code, name in captioner.CAPTION_LANGUAGES.items()
+    ]
+
+
 class UpdateSettingsRequest(BaseModel):
     """Payload for updating settings."""
     llm_provider: Optional[str] = None
@@ -622,6 +646,7 @@ class UpdateSettingsRequest(BaseModel):
     llm_model: Optional[str] = None
     whisper_model: Optional[str] = None
     caption_style: Optional[str] = None
+    caption_language: Optional[str] = None
 
 
 @app.get("/api/settings")
@@ -644,6 +669,7 @@ async def update_settings(body: UpdateSettingsRequest):
         "llm_model": body.llm_model,
         "whisper_model": body.whisper_model,
         "caption_style": body.caption_style,
+        "caption_language": body.caption_language,
     }
     for key, value in pairs.items():
         if value is not None:

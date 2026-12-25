@@ -25,8 +25,8 @@ function ProgressRing({ percent, state }: { percent: number; state: "running" | 
             <svg width={size} height={size} className="-rotate-90">
                 <defs>
                     <linearGradient id="setup-ring-gradient" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#2e1ded" />
-                        <stop offset="100%" stopColor="#8b5cf6" />
+                        <stop offset="0%" stopColor="#ef4444" />
+                        <stop offset="100%" stopColor="#f97316" />
                     </linearGradient>
                 </defs>
                 <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={stroke} />
@@ -214,7 +214,7 @@ export function SystemSetup({ className = "" }: { className?: string }) {
                             <Wrench className="h-5 w-5 text-accent-purple" />
                         </div>
                         <div className="min-w-0">
-                            <p className="font-bold text-sm text-white">Finish setting up OpenClip</p>
+                            <p className="font-bold text-sm text-white">Finish setting up NoxClip</p>
                             <p className="mt-0.5 text-xs text-slate-400">
                                 {missing.length === 1 ? "One tool is" : `${missing.length} tools are`} missing.
                                 {installable.length > 0 && " One click installs everything — no terminal needed."}
@@ -253,12 +253,12 @@ export function SystemSetup({ className = "" }: { className?: string }) {
                     <div className="min-w-0 flex-1">
                         <p className="font-bold text-sm text-white">
                             {phase === "running" && (currentStep ? `Installing ${currentStep.name}…` : "Getting ready…")}
-                            {phase === "done" && "All set! OpenClip is ready to go."}
+                            {phase === "done" && "All set! NoxClip is ready to go."}
                             {phase === "error" && "Installation didn't finish"}
                         </p>
                         <p className={`mt-0.5 truncate text-xs ${phase === "error" ? "text-red-400" : "text-slate-400"}`}>
                             {phase === "running" && (job.message || "Working…")}
-                            {phase === "done" && "Everything OpenClip needs is installed."}
+                            {phase === "done" && "Everything NoxClip needs is installed."}
                             {phase === "error" && (job.error || "Something went wrong.")}
                         </p>
                         {job.steps.length > 0 && phase !== "done" && (

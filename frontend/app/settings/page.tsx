@@ -21,6 +21,7 @@ export default function SettingsPage() {
     const [model, setModel] = useState("gpt-4o");
     const [whisperModel, setWhisperModel] = useState<Settings["whisper_model"]>("base");
     const [captionStyle, setCaptionStyle] = useState("none");
+    const [captionLanguage, setCaptionLanguage] = useState<"id" | "en">("id");
     const [captionStylesList, setCaptionStylesList] = useState<CaptionStyle[]>([]);
     const [apiKey, setApiKey] = useState("");
     const [hasApiKey, setHasApiKey] = useState(false);
@@ -33,6 +34,7 @@ export default function SettingsPage() {
                 setModel(data.llm_model ?? "");
                 setWhisperModel(data.whisper_model ?? "base");
                 setCaptionStyle(data.caption_style || "none");
+                setCaptionLanguage((data as any).caption_language === "en" ? "en" : "id");
                 setHasApiKey(Boolean(data.has_api_key));
                 setCaptionStylesList(styles);
             })
@@ -155,7 +157,7 @@ export default function SettingsPage() {
                                             placeholder="gpt-4o-mini"
                                         />
                                         {provider === "ollama" && (
-                                            <p className="mt-2 text-xs text-blue-400 bg-blue-500/10 p-2 rounded-lg border border-blue-500/20">
+                                            <p className="mt-2 text-xs text-orange-400 bg-orange-500/10 p-2 rounded-lg border border-red-500/20">
                                                 Make sure Ollama is running on localhost:11434
                                             </p>
                                         )}
@@ -186,10 +188,51 @@ export default function SettingsPage() {
                             </div>
                         </section>
 
+                        {/* Bahasa Subtitle */}
+                        <section className="space-y-4">
+                            <h2 className="text-lg font-bold text-slate-100">Bahasa Subtitle</h2>
+                            <div className="grid grid-cols-2 gap-4">
+                                {[
+                                    { code: "id", label: "Indonesia", desc: "Subtitle Bahasa Indonesia (Clipper ID)" },
+                                    { code: "en", label: "English", desc: "English Subtitles" },
+                                ].map(lang => (
+                                    <button
+                                        key={lang.code}
+                                        type="button"
+                                        onClick={() => setCaptionLanguage(lang.code as "id" | "en")}
+                                        className={`p-4 rounded-xl border-2 text-left transition-all ${
+                                            captionLanguage === lang.code
+                                                ? "border-orange-500 bg-orange-500/10"
+                                                : "border-slate-800 bg-slate-900/50 hover:border-slate-700"
+                                        }`}
+                                    >
+                                        <p className={`font-bold text-sm ${captionLanguage === lang.code ? "text-orange-400" : "text-slate-200"}`}>
+                                            {lang.label}
+                                        </p>
+                                        <p className="text-xs text-slate-500 mt-1">{lang.desc}</p>
+                                    </button>
+                                ))}
+                            </div>
+                        </section>
+
                         {/* Caption Style */}
                         <section className="space-y-4">
                             <h2 className="text-lg font-bold text-slate-100">Caption Style</h2>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setCaptionStyle("none")}
+                                    className="space-y-2 group transition-all"
+                                >
+                                    <div className={`aspect-video rounded-xl flex items-center justify-center border-2 transition-all ${
+                                        captionStyle === "none" ? "border-orange-500 bg-orange-500/10" : "border-slate-800 bg-slate-900/50"
+                                    }`}>
+                                        <span className="text-slate-500 font-bold line-through text-sm">NO SUBTITLE</span>
+                                    </div>
+                                    <p className={`text-center text-xs font-bold ${captionStyle === "none" ? "text-orange-400" : "text-slate-500"}`}>
+                                        Non-Subtitle
+                                    </p>
+                                </button>
                                 {captionStylesList.length > 0 ? captionStylesList.map(style => (
                                     <button
                                         key={style.key}

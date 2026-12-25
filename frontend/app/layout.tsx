@@ -3,7 +3,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 
 export const metadata: Metadata = {
-  title: "OpenClip — Turn YouTube videos into viral clips",
+  title: "NoxClip — Turn YouTube videos into viral clips",
   description: "AI-powered local-first video clipping. Extract highlights, add captions, and resize for TikTok, Reels, and Shorts.",
 };
 

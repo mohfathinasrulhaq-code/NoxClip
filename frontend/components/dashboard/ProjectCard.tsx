@@ -19,9 +19,9 @@ type StatusConfig = {
 
 const statusConfig: Record<Project['status'], StatusConfig> = {
     pending: { label: "Pending", icon: Clock, className: "bg-gray-500/10 text-gray-400 border-gray-500/20" },
-    downloading: { label: "Downloading", icon: DownloadCloud, className: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
+    downloading: { label: "Downloading", icon: DownloadCloud, className: "bg-orange-500/10 text-orange-400 border-red-500/20" },
     transcribing: { label: "Transcribing", icon: Loader2, className: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20" },
-    analyzing: { label: "Analyzing", icon: Loader2, className: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20" },
+    analyzing: { label: "Analyzing", icon: Loader2, className: "bg-orange-500/10 text-orange-400 border-orange-500/20" },
     processing: { label: "Processing", icon: Loader2, className: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" },
     done: { label: "Done", icon: CheckCircle2, className: "bg-[var(--success)]/10 text-[var(--success)] border-[var(--success)]/20" },
     error: { label: "Error", icon: AlertCircle, className: "bg-[var(--error)]/10 text-[var(--error)] border-[var(--error)]/20" },

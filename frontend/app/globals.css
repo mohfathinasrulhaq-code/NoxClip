@@ -6,8 +6,8 @@
 
 @layer base {
   :root {
-    --primary: #2e1ded;
-    --accent-purple: #8b5cf6;
+    --primary: #ef4444;
+    --accent-orange: #f97316;
     --background: #000000;
     --success: #3ecf8e;
     --error: #f87171;
@@ -44,18 +44,18 @@
   }
 
   .glass-card {
-    background: rgba(46, 29, 237, 0.05);
+    background: rgba(239, 68, 68, 0.06);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(249, 115, 22, 0.18);
   }
 
   .glow-primary {
-    box-shadow: 0 0 30px rgba(46, 29, 237, 0.4);
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.45);
   }
 
   .text-gradient {
     @apply text-transparent bg-clip-text;
-    background-image: linear-gradient(to right, #2e1ded, #8b5cf6);
+    background-image: linear-gradient(to right, #ef4444, #f97316);
   }
 
   .custom-scrollbar::-webkit-scrollbar {
@@ -65,7 +65,21 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #2e1ded;
+    background: linear-gradient(to bottom, #ef4444, #f97316);
     border-radius: 10px;
+  }
+
+  @keyframes noxFloat {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  .animate-float {
+    animation: noxFloat 3.5s ease-in-out infinite;
+    will-change: transform;
   }
 }

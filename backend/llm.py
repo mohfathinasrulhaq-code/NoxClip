@@ -215,7 +215,7 @@ def _validate_suggestions(
 ) -> list[dict]:
     """
     Final validation pass on all suggestions.
-    Tries strict 60-80s first; if nothing survives, falls back to lenient (15s+).
+    Enforces clip duration between 45s (min) and 120s (max).
     """
     logger.info(f"RAW LLM SUGGESTIONS RECEIVED FOR VALIDATION ({len(suggestions)} clips): {suggestions}")
 
@@ -223,21 +223,22 @@ def _validate_suggestions(
         logger.warning("No suggestions received from LLM at all")
         return []
 
-    # --- First pass: strict 60-80s ---
-    strict = _filter_suggestions(suggestions, video_duration, min_dur=45, target_min=60, target_max=80)
+    # --- First pass: strict 45-120s ---
+    strict = _filter_suggestions(suggestions, video_duration, min_dur=45, target_min=45, target_max=120)
 
     if strict:
-        logger.info(f"Strict validation kept {len(strict)} clips")
+        logger.info(f"Strict validation (45-120s) kept {len(strict)} clips")
         return strict
 
-    # --- Fallback: lenient, accept anything 15s+ and extend short ones to 60s ---
-    logger.warning("Strict 60-80s validation returned 0 clips — falling back to lenient mode")
-    lenient = _filter_suggestions(suggestions, video_duration, min_dur=15, target_min=60, target_max=90)
+    # --- Fallback: extend clips >= 20s to at least 45s, capped at 120s ---
+    logger.warning("Strict 45-120s validation returned 0 clips — falling back to extending >=20s clips to 45s")
+    lenient = _filter_suggestions(suggestions, video_duration, min_dur=20, target_min=45, target_max=120)
+    lenient = [c for c in lenient if (c["end"] - c["start"]) >= 45]
 
     if lenient:
-        logger.info(f"Lenient validation kept {len(lenient)} clips")
+        logger.info(f"Lenient validation kept {len(lenient)} clips (all >= 45s)")
     else:
-        logger.warning("No valid clips survived even lenient validation")
+        logger.warning("No valid clips >= 45s survived validation")
 
     return lenient
 
@@ -311,7 +312,7 @@ This section covers timestamps from {chunk_start:.0f}s to {chunk_end:.0f}s.
 Find the 3-5 BEST moments in this section suitable for viral short clips.
 
 Rules:
-- Each clip MUST be between 60 and 80 seconds long. This is STRICT — no shorter, no longer.
+- Each clip MUST be between 45 and 120 seconds long (45s minimum, 2 minutes maximum). This is STRICT — no shorter, no longer.
 - Clips MUST stay within this section's bounds: {chunk_start:.0f}s to {chunk_end:.0f}s
 - Must start and end at natural speech boundaries
 - Only pick genuinely strong moments
@@ -348,12 +349,12 @@ CANDIDATES:
 {_format_candidates(candidates)}
 
 Rules:
-- Return between 5 and 10 clips (each STRICTLY between 60 and 80 seconds long)
+- Return between 5 and 10 clips (each STRICTLY between 45 and 120 seconds long)
 - You MUST return AT LEAST 5 clips. This is a strict requirement!
 - No overlapping timestamps
 - Sort by start time ascending
 - "start" and "end" must be float numbers of seconds
-- Adjust start/end timestamps if needed to ensure each clip is 60-80 seconds
+- Adjust start/end timestamps if needed to ensure each clip is 45-120 seconds
 - Keep the existing title, reason, viral_score, hashtags, and tags from candidates
 
 Return ONLY the selected candidates as JSON array in the exact same format. Do not remove any fields.

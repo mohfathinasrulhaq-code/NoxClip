@@ -10,8 +10,9 @@ const config: Config = {
     theme: {
         extend: {
             colors: {
-                primary: "#2e1ded",
-                "accent-purple": "#8b5cf6",
+                primary: "#f97316",
+                "accent-purple": "#ef4444",
+                "accent-orange": "#f97316",
                 "bg-dark": "#000000",
             },
             fontFamily: {

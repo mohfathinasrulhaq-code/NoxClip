@@ -31,9 +31,9 @@ function StatusBadge({ status }: { status: Project["status"] }) {
         done: { label: "Published", cls: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" },
         error: { label: "Error", cls: "bg-red-500/20 text-red-400 border border-red-500/30" },
         pending: { label: "Pending", cls: "bg-slate-500/20 text-slate-400 border border-slate-500/30" },
-        downloading: { label: "Downloading", cls: "bg-blue-500/20 text-blue-400 border border-blue-500/30", pulse: true },
+        downloading: { label: "Downloading", cls: "bg-orange-500/20 text-orange-400 border border-red-500/30", pulse: true },
         transcribing: { label: "Transcribing", cls: "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30", pulse: true },
-        analyzing: { label: "Analyzing", cls: "bg-violet-500/20 text-violet-400 border border-violet-500/30", pulse: true },
+        analyzing: { label: "Analyzing", cls: "bg-orange-500/20 text-orange-400 border border-orange-500/30", pulse: true },
         processing: { label: "Rendering", cls: "bg-amber-500/20 text-amber-400 border border-amber-500/30", pulse: true },
     };
     const c = cfg[status] || cfg.pending;
@@ -169,8 +169,8 @@ export default function Dashboard() {
                     <div className="hidden lg:absolute lg:block right-0 top-0 bottom-0 w-[38%] pointer-events-none overflow-hidden" style={{ position: "absolute" }}>
                         <img
                             src="/hero-character.png"
-                            alt="OpenClip mascot"
-                            className="absolute bottom-0 right-0 w-full h-auto select-none"
+                            alt="NoxClip mascot"
+                            className="absolute bottom-0 right-0 w-full h-auto select-none animate-float rounded-2xl"
                             style={{ maxHeight: "115%", objectFit: "contain", objectPosition: "bottom right" }}
                         />
                     </div>
