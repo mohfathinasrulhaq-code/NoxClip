@@ -346,3 +346,36 @@ MIT License — see [LICENSE](LICENSE) for details.
 ## ?? Contributors
 
 
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/aionixOS">
+        <img src="https://github.com/aionixOS.png" width="100px;" alt="aionixOS"/><br />
+        <sub><b>aionixOS</b></sub>
+      </a><br />
+      <sub>Original Creator (OpenClip)</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/claude">
+        <img src="https://github.com/claude.png" width="100px;" alt="claude"/><br />
+        <sub><b>claude</b></sub>
+      </a><br />
+      <sub>Contributor</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/romyshrestha81-lang">
+        <img src="https://github.com/romyshrestha81-lang.png" width="100px;" alt="romyshrestha81-lang"/><br />
+        <sub><b>romyshrestha81-lang</b></sub>
+      </a><br />
+      <sub>Contributor</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/mohfathinasrulhaq-code">
+        <img src="https://github.com/mohfathinasrulhaq-code.png" width="100px;" alt="mohfathinasrulhaq-code"/><br />
+        <sub><b>mohfathinasrulhaq-code</b></sub>
+      </a><br />
+      <sub>Remake & Maintainer (NoxClip)</sub>
+    </td>
+  </tr>
+</table>
