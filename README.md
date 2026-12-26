@@ -32,6 +32,15 @@ If OpenClip saves you time (or money on paid tools), please consider leaving a *
 
 ---
 
+## 🚀 Changelog — V1.12.27
+
+- **Perbaikan Subtitle & Font**: Setiap preset subtitle kini menggunakan family font yang berbeda dan valid (`Arial`, `Impact`, `Trebuchet MS`, `Segoe UI`, `Verdana`, `Georgia`, `Tahoma`, `Consolas`, `Arial Black`) serta penjadwalan `Dialogue` `.ass` di-clamp agar teks tidak pernah tumpang tindih atau bertabrakan.
+- **Ilustrasi Open-Source Full-Frame B-Roll (Berbasis AI)**: Model AI yang aktif otomatis menentukan query visual paling relevan dengan topik klip, mengambil foto/ilustrasi resolusi tinggi dari Wikimedia Commons, dan menampilkannya sebagai B-roll full-screen `1080x1920` dengan transisi fade in/out halus.
+- **Scan Model AI dari API Token**: Tersedia endpoint `POST /api/settings/scan-models` dan tombol **Scan Available Models** di halaman Settings untuk memindai daftar model yang tersedia pada API token (`Gemini`, `OpenAI`, `Anthropic`, `Ollama`) dan memilihnya dengan sekali klik.
+- **Transisi Klip Halus**: Penambahan video `fade` dan audio `afade` di awal dan akhir setiap potongan klip agar perpindahan tidak terasa patah-patah.
+
+---
+
 ## What is OpenClip?
 
 OpenClip is a **free, open-source, local-first** alternative to paid video clipping tools like OpusClip, Vidyo.ai, and Munch.

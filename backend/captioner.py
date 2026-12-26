@@ -10,7 +10,8 @@ from typing import Any, Dict, List
 CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   "classic_white": {
     "name": "Classic White",
-    "font": "Arial-Bold",
+    "font": "Arial",
+    "bold": True,
     "fontsize": 95,
     "primary_color": "&H00FFFFFF",   # white
     "outline_color": "&H00000000",   # black outline
@@ -23,7 +24,8 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   },
   "yellow_bold": {
     "name": "Yellow Bold",
-    "font": "Arial-Bold",
+    "font": "Impact",
+    "bold": False,
     "fontsize": 105,
     "primary_color": "&H0000FFFF",   # yellow
     "outline_color": "&H00000000",   # black
@@ -36,7 +38,8 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   },
   "neon_green": {
     "name": "Neon Green",
-    "font": "Arial-Bold",
+    "font": "Trebuchet MS",
+    "bold": True,
     "fontsize": 95,
     "primary_color": "&H0000FF66",   # neon green
     "outline_color": "&H00003300",   # dark green outline
@@ -49,7 +52,8 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   },
   "highlight_yellow": {
     "name": "Highlight Yellow",
-    "font": "Arial-Bold",
+    "font": "Segoe UI",
+    "bold": True,
     "fontsize": 95,
     "primary_color": "&H00FFFFFF",   # white default
     "outline_color": "&H00000000",
@@ -63,8 +67,9 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   },
   "white_box": {
     "name": "White Box",
-    "font": "Arial-Bold",
-    "fontsize": 90,
+    "font": "Verdana",
+    "bold": True,
+    "fontsize": 85,
     "primary_color": "&H00000000",   # black text
     "outline_color": "&H00FFFFFF",
     "outline_width": 0,
@@ -77,7 +82,8 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   },
   "purple_glow": {
     "name": "Purple Glow",
-    "font": "Arial-Bold",
+    "font": "Georgia",
+    "bold": True,
     "fontsize": 100,
     "primary_color": "&H00FF66FF",   # purple/pink
     "outline_color": "&H00330033",
@@ -90,8 +96,9 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   },
   "tiktok_style": {
     "name": "TikTok Style",
-    "font": "Arial-Bold",
-    "fontsize": 110,
+    "font": "Tahoma",
+    "bold": True,
+    "fontsize": 105,
     "primary_color": "&H00FFFFFF",   # white
     "outline_color": "&H00000000",   # black
     "outline_width": 7,
@@ -103,7 +110,8 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   },
   "minimal_clean": {
     "name": "Minimal Clean",
-    "font": "Arial",
+    "font": "Consolas",
+    "bold": False,
     "fontsize": 46,
     "primary_color": "&H00FFFFFF",
     "outline_color": "&H00000000",
@@ -116,7 +124,8 @@ CAPTION_STYLES: Dict[str, Dict[str, Any]] = {
   },
   "viral_word": {
     "name": "Viral Word",
-    "font": "Arial-Black",
+    "font": "Arial Black",
+    "bold": True,
     "fontsize": 95,
     "primary_color": "&H00FFFFFF",
     "outline_color": "&H00000000",
@@ -297,7 +306,7 @@ def _write_ass_file(ass_path: str, groups: List[Dict[str, Any]], style: Dict[str
     shadow = style['shadow']
     fontsize = style['fontsize']
     font = style['font']
-    bold = -1  # bold on
+    bold = -1 if style.get('bold', True) else 0
     highlight = style.get('highlight_color', '&H0000FFFF')
 
     bg_color = style.get('bg_color', '&H00000000')
@@ -320,6 +329,7 @@ Style: Default,{font},{fontsize},{primary},{highlight},{outline},{back_colour},{
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [header]
+    events: list[tuple[float, float, str]] = []
 
     for g_idx, group in enumerate(groups):
         animation = style['animation']
@@ -331,7 +341,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 shown_words.append(word_data['word'])
                 display_text = " ".join(shown_words)
                 start_time = float(word_data['start'])
-                start_ts = seconds_to_ass(start_time)
                 
                 # End timestamp is either the start of the next word, or the group's end if it's the last word
                 if i + 1 < len(group['words']):
@@ -345,22 +354,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                             end_time = min(end_time, float(next_words[0]['start']))
                     # Force remove caption shortly after the last word is spoken (max 0.6s delay)
                     end_time = min(end_time, start_time + 0.6)
-                    
-                end_ts = seconds_to_ass(end_time)
                 
                 # Center position
                 text = f"{{\\pos(540,1500)}}{display_text}"
-                lines.append(
-                    f"Dialogue: 0,{start_ts},{end_ts},"
-                    f"Default,,0,0,0,,{text}\n"
-                )
+                events.append((start_time, end_time, text))
 
         elif animation == 'highlight':
             # Show full group, highlight current word
             words = [w['word'] for w in group['words']]
             for i, word_data in enumerate(group['words']):
                 start_time = float(word_data['start'])
-                start_ts = seconds_to_ass(start_time)
                 
                 if i + 1 < len(group['words']):
                     end_time = float(group['words'][i+1]['start'])
@@ -372,8 +375,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                             end_time = min(end_time, float(next_words[0]['start']))
                     # Force remove caption shortly after the last word is spoken (max 0.6s delay)
                     end_time = min(end_time, start_time + 0.6)
-                    
-                end_ts = seconds_to_ass(end_time)
                 
                 # Build colored text
                 colored_parts: list[str] = []
@@ -388,17 +389,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                         colored_parts.append(w)
                 display_text = " ".join(colored_parts)
                 text = f"{{\\pos(540,1500)}}{display_text}"
-                lines.append(
-                    f"Dialogue: 0,{start_ts},{end_ts},"
-                    f"Default,,0,0,0,,{text}\n"
-                )
+                events.append((start_time, end_time, text))
 
         elif animation == 'one_word':
             # Show each word ALONE (not building up)
             for i, word_data in enumerate(group['words']):
                 word_text = word_data['word'].upper()
                 start_time = float(word_data['start'])
-                start_ts = seconds_to_ass(start_time)
 
                 # End at start of next word, or clamp at group end
                 if i + 1 < len(group['words']):
@@ -412,12 +409,22 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     # Force remove shortly after last word (max 0.6s)
                     end_time = min(end_time, start_time + 0.6)
 
-                end_ts = seconds_to_ass(end_time)
                 text = f"{{\\pos(540,1500)\\fscx105\\fscy105}}{word_text}"
-                lines.append(
-                    f"Dialogue: 0,{start_ts},{end_ts},"
-                    f"Default,,0,0,0,,{text}\n"
-                )
+                events.append((start_time, end_time, text))
+
+    # Enforce strict non-overlapping intervals so two Dialogue lines never render simultaneously
+    events.sort(key=lambda e: e[0])
+    for idx, (s, e, txt) in enumerate(events):
+        if idx + 1 < len(events):
+            next_s = events[idx + 1][0]
+            if e > next_s:
+                e = next_s
+        if e <= s + 0.01:
+            continue
+        lines.append(
+            f"Dialogue: 0,{seconds_to_ass(s)},{seconds_to_ass(e)},"
+            f"Default,,0,0,0,,{txt}\n"
+        )
 
     with open(ass_path, 'w', encoding='utf-8') as f:
         f.writelines(lines)

@@ -28,6 +28,7 @@ import os
 import re
 import json
 import asyncio
+import illustrator
 import shutil
 import logging
 from typing import Optional
@@ -411,6 +412,25 @@ async def _run_pipeline(project_id: str, youtube_url: str) -> None:
                                  f"Warning: {label} failed and was skipped ({str(exc)[:120]})")
                 continue
 
+            # Open-source full-frame B-roll illustration (best-effort, never blocks clip)
+            try:
+                illustrated_clip = await illustrator.apply_illustrations(
+                    clip["file_path"],
+                    clip.get("title") or "",
+                    clip.get("reason") or "",
+                    suggestion.get("tags", []),
+                    transcript_segments,
+                    suggestion["start"],
+                    suggestion["end"],
+                    provider=provider,
+                    api_key=api_key,
+                    model=model,
+                )
+                if illustrated_clip != clip["file_path"]:
+                    os.replace(illustrated_clip, clip["file_path"])
+            except Exception as exc:
+                logger.warning("Illustrations skipped for clip %d of %s: %s", i + 1, project_id, exc)
+
             # Captions are a bonus: if burning fails, keep the clip without them.
             captioned = False
             if caption_style and caption_style != "none":
@@ -622,6 +642,22 @@ class UpdateSettingsRequest(BaseModel):
     llm_model: Optional[str] = None
     whisper_model: Optional[str] = None
     caption_style: Optional[str] = None
+
+
+class ScanModelsRequest(BaseModel):
+    """Payload for scanning available AI models for an API token."""
+    provider: str
+    api_key: str = ""
+
+
+@app.post("/api/settings/scan-models")
+async def scan_models(body: ScanModelsRequest):
+    """Scan available AI models for the given provider and API token."""
+    try:
+        models = await llm.list_available_models(body.provider, body.api_key)
+        return {"models": models, "error": None}
+    except Exception as exc:
+        return {"models": [], "error": str(exc)}
 
 
 @app.get("/api/settings")

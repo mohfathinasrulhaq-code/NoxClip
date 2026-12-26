@@ -364,19 +364,24 @@ async def _reframe_dynamic_zoom(
     filter_cmd_file = cmd_file.replace('\\', '/')
 
     # Step 7: Apply sendcmd with FFmpeg padding output logic to 1080x1920
+    fade_out_st = max(0.0, round(duration - 0.4, 2))
+    afade_out_st = max(0.0, round(duration - 0.35, 2))
     filter_cx = (
       f"sendcmd=f='{filter_cmd_file}',"
       f"crop={int(vid_height*9/16)}:{vid_height}:0:0,"
       f"scale=1080:1920:force_original_aspect_ratio=decrease,"
-      f"pad=1080:1920:(ow-iw)/2:(oh-ih)/2"
+      f"pad=1080:1920:(ow-iw)/2:(oh-ih)/2,"
+      f"fade=t=in:st=0:d=0.35,fade=t=out:st={fade_out_st}:d=0.4"
     )
+    af_cx = f"afade=t=in:st=0:d=0.25,afade=t=out:st={afade_out_st}:d=0.35"
 
     ffmpeg_path = ffbin.ffmpeg()
     cmd = [
       ffmpeg_path,
       "-i", input_path,
       "-vf", filter_cx,
-      "-c:a", "copy",
+      "-af", af_cx,
+      "-c:a", "aac", "-b:a", "192k",
       output_path, "-y"
     ]
 
@@ -424,17 +429,22 @@ async def _reframe_static_fallback(
   crop_x = max(0.0, min(crop_x, float(vid_width) - crop_w))
   crop_y = (vid_height - crop_h) / 2.0
 
+  fade_out_st = max(0.0, round(duration - 0.4, 2))
+  afade_out_st = max(0.0, round(duration - 0.35, 2))
   filter_cx = (
       f"crop={int(crop_w)}:{int(crop_h)}:{int(crop_x)}:{int(crop_y)},"
       f"scale=1080:1920:force_original_aspect_ratio=decrease,"
-      f"pad=1080:1920:(ow-iw)/2:(oh-ih)/2"
+      f"pad=1080:1920:(ow-iw)/2:(oh-ih)/2,"
+      f"fade=t=in:st=0:d=0.35,fade=t=out:st={fade_out_st}:d=0.4"
   )
+  af_cx = f"afade=t=in:st=0:d=0.25,afade=t=out:st={afade_out_st}:d=0.35"
 
   ffmpeg_path = ffbin.ffmpeg()
   cmd = [
     ffmpeg_path, "-i", input_path,
     "-vf", filter_cx,
-    "-c:a", "copy", output_path, "-y"
+    "-af", af_cx,
+    "-c:a", "aac", "-b:a", "192k", output_path, "-y"
   ]
   result = await asyncio.to_thread(_run, cmd, 900)
   if result.returncode != 0:

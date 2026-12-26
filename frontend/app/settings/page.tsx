@@ -25,6 +25,37 @@ export default function SettingsPage() {
     const [apiKey, setApiKey] = useState("");
     const [hasApiKey, setHasApiKey] = useState(false);
     const [editingKey, setEditingKey] = useState(false);
+    const [scannedModels, setScannedModels] = useState<string[]>([]);
+    const [scanningModels, setScanningModels] = useState(false);
+    const [scanError, setScanError] = useState<string | null>(null);
+
+    const handleScanModels = async () => {
+        setScanningModels(true);
+        setScanError(null);
+        try {
+            const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+            const res = await fetch(`${baseUrl}/api/settings/scan-models`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ provider, api_key: apiKey }),
+            });
+            const data = await res.json();
+            if (data.error) {
+                setScanError(data.error);
+                setScannedModels([]);
+            } else {
+                const list: string[] = data.models || [];
+                setScannedModels(list);
+                if (list.length > 0 && !list.includes(model)) {
+                    setModel(list[0]);
+                }
+            }
+        } catch (err: unknown) {
+            setScanError(err instanceof Error ? err.message : "Failed to scan models");
+        } finally {
+            setScanningModels(false);
+        }
+    };
 
     useEffect(() => {
         Promise.all([getSettings(), getCaptionStyles()])
@@ -147,13 +178,44 @@ export default function SettingsPage() {
                                         </div>
                                     )}
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Model Name</label>
+                                        <div className="flex items-center justify-between mb-2">
+                                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Model Name</label>
+                                            <button
+                                                type="button"
+                                                onClick={handleScanModels}
+                                                disabled={scanningModels || (provider !== "ollama" && !apiKey)}
+                                                className="text-xs font-bold text-primary hover:underline disabled:opacity-40"
+                                            >
+                                                {scanningModels ? "Scanning..." : "Scan Available Models"}
+                                            </button>
+                                        </div>
                                         <input
                                             value={model}
                                             onChange={e => setModel(e.target.value)}
                                             className="w-full bg-slate-900/50 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:border-primary focus:outline-none transition-all text-sm"
                                             placeholder="gpt-4o-mini"
                                         />
+                                        {scanError && (
+                                            <p className="mt-2 text-xs text-red-400">{scanError}</p>
+                                        )}
+                                        {scannedModels.length > 0 && (
+                                            <div className="mt-3 flex flex-wrap gap-2 max-h-36 overflow-y-auto p-2 rounded-xl bg-slate-900/40 border border-slate-800">
+                                                {scannedModels.map((m) => (
+                                                    <button
+                                                        key={m}
+                                                        type="button"
+                                                        onClick={() => setModel(m)}
+                                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                                                            model === m
+                                                                ? "bg-primary text-slate-950 font-bold"
+                                                                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                                                        }`}
+                                                    >
+                                                        {m}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
                                         {provider === "ollama" && (
                                             <p className="mt-2 text-xs text-blue-400 bg-blue-500/10 p-2 rounded-lg border border-blue-500/20">
                                                 Make sure Ollama is running on localhost:11434

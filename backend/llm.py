@@ -705,3 +705,66 @@ def _parse_llm_json(raw: str) -> list[dict]:
             logger.warning("Skipping suggestion with bad types: %s", item)
 
     return valid
+
+
+async def list_available_models(provider: str, api_key: str) -> list[str]:
+    """Scan and return available AI model IDs for the given provider and API token."""
+    provider = (provider or "").lower().strip()
+    api_key = (api_key or "").strip()
+
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        if provider == "gemini":
+            if not api_key:
+                return []
+            resp = await client.get(
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                params={"key": api_key},
+            )
+            resp.raise_for_status()
+            models = []
+            for m in resp.json().get("models", []):
+                methods = m.get("supportedGenerationMethods", [])
+                if "generateContent" in methods:
+                    name = m.get("name", "")
+                    if name.startswith("models/"):
+                        name = name[len("models/"):]
+                    if name:
+                        models.append(name)
+            return sorted(set(models))
+
+        if provider == "openai":
+            if not api_key:
+                return []
+            resp = await client.get(
+                "https://api.openai.com/v1/models",
+                headers={"Authorization": f"Bearer {api_key}"},
+            )
+            resp.raise_for_status()
+            models = [
+                m["id"]
+                for m in resp.json().get("data", [])
+                if m.get("id", "").startswith(("gpt-", "o1", "o3", "o4"))
+            ]
+            return sorted(set(models))
+
+        if provider == "anthropic":
+            if not api_key:
+                return []
+            resp = await client.get(
+                "https://api.anthropic.com/v1/models",
+                headers={
+                    "x-api-key": api_key,
+                    "anthropic-version": "2023-06-01",
+                },
+            )
+            resp.raise_for_status()
+            models = [m["id"] for m in resp.json().get("data", []) if m.get("id")]
+            return sorted(set(models))
+
+        if provider == "ollama":
+            resp = await client.get("http://localhost:11434/api/tags")
+            resp.raise_for_status()
+            models = [m["name"] for m in resp.json().get("models", []) if m.get("name")]
+            return sorted(set(models))
+
+    return []
